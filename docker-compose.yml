@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  # Local Inference Engine (No internet access required after pull)
+  llm-engine:
+    image: ollama/ollama:latest
+    container_name: sovereign-ai-core
+    volumes:
+      - ./models:/root/.ollama
+    networks:
+      - offline-net
+    restart: always
+
+  # Secure UI (Internal Access Only)
+  ui:
+    image: open-webui/open-webui:main
+    ports:
+      - "127.0.0.1:3000:8080" # Locked to Localhost for security
+    environment:
+      - OLLAMA_API_BASE_URL=http://llm-engine:11434/api
+    networks:
+      - offline-net
+    depends_on:
+      - llm-engine
+
+networks:
+  offline-net:
+    internal: true # Disables external internet access for the network
